@@ -4,7 +4,7 @@
  * Validates local extension manifests without evaluating untrusted code.
  * Run: node box.mjs --self-test
  */
-import { isAbsolute, normalize, relative, resolve } from "node:path";
+import { isAbsolute, normalize, relative, resolve, sep } from "node:path";
 export class PandoraBox {
   constructor(root=process.cwd()) { this.root=resolve(root); this.extensions=new Map(); }
   register(manifest) {
@@ -13,7 +13,7 @@ export class PandoraBox {
     if(typeof manifest.version!=="string" || typeof manifest.entry!=="string") throw new Error("version and entry are required");
     const target=resolve(this.root,normalize(manifest.entry));
     const rel=relative(this.root,target);
-    if(isAbsolute(rel)||rel===".."||rel.startsWith(".."+"/")) throw new Error("extension entry escapes registry root");
+    if(isAbsolute(rel)||rel===".."||rel.startsWith(".."+sep)) throw new Error("extension entry escapes registry root");
     const record=Object.freeze({id:manifest.id,version:manifest.version,entry:rel,capabilities:[...(manifest.capabilities??[])]});
     this.extensions.set(record.id,record); return record;
   }
